@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { interpolatePositions, createMarkerHTML, calculateBearing } from '../utils/mapUtils';
-
+import { interpolatePositions, createMarkerHTML, calculateBearing, getColorBySpeed } from '../utils/mapUtils';
 
 export const useMapAnimation = (leafletRef, selectedVehicle) => {
   const animationFrames = useRef({});
@@ -10,10 +9,14 @@ export const useMapAnimation = (leafletRef, selectedVehicle) => {
     (imei, vehicleMarkers, vehiclePositions, vehicleLines) => {
       const L = leafletRef.current;
       const posData = vehiclePositions.current[imei];
+      
       if (!posData || !posData.previous) return;
 
       const oldPos = posData.previous;
       const newPos = posData.current;
+      const speed = newPos.speed || 0;
+      const polylineColor = getColorBySpeed(speed, 120); // Pass speed and max speed
+
       const interpolatedPoints = interpolatePositions(oldPos, newPos, 30);
 
       let startTime = null;
@@ -40,8 +43,10 @@ export const useMapAnimation = (leafletRef, selectedVehicle) => {
                 )
               : newPos.angle;
 
+          // Update marker position
           vehicleMarkers.current[imei].setLatLng([point.lat, point.lng]);
 
+          // Update marker icon
           const bgColor = selectedVehicle === imei ? '#ff6b35' : '#1e88e5';
           const html = createMarkerHTML(bgColor, bearing, selectedVehicle === imei);
 
@@ -52,7 +57,17 @@ export const useMapAnimation = (leafletRef, selectedVehicle) => {
               className: 'vehicle-icon',
             })
           );
+
+          // Add point to polyline with speed-based color
           vehicleLines.current[imei].addLatLng([point.lat, point.lng]);
+          
+          // Update polyline style with speed-based color
+          vehicleLines.current[imei].setStyle({
+            color: polylineColor,
+            weight: 3,
+            opacity: 0.7,
+          });
+
           if (progress < 1) {
             animationFrames.current[imei] = requestAnimationFrame(animate);
           } else {

@@ -1,0 +1,101 @@
+/* styles/speedLegend.css */
+
+.speed-legend {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  padding: 15px;
+  z-index: 1000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-width: 200px;
+}
+
+.legend-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.legend-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.legend-item:hover {
+  background-color: #f9f9f9;
+}
+
+.legend-color {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.legend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+}
+
+.legend-range {
+  font-size: 11px;
+  color: #666;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .speed-legend {
+    bottom: 10px;
+    right: 10px;
+    padding: 12px;
+    min-width: 180px;
+  }
+
+  .legend-title {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .legend-item {
+    padding: 6px;
+    gap: 8px;
+  }
+
+  .legend-color {
+    width: 18px;
+    height: 18px;
+  }
+
+  .legend-label {
+    font-size: 12px;
+  }
+
+  .legend-range {
+    font-size: 10px;
+  }
+}

@@ -1,13 +1,14 @@
 import React, { useRef, useState, useEffect } from 'react';
 import Sidebar from './Sidebar/Sidebar';
 import Map from './Map/Map';
+import SpeedLegend from './SpeedLegend';
 import { useLeaflet } from '../hooks/useLeaflet';
 import { useVehicles } from '../hooks/useVehicles';
 import { useVehicleMarkers } from '../hooks/useVehicleMarkers';
-import { useMapAnimation } from '../hooks/useMapAnimation';
 import { COLORS } from '../utils/constants';
 import { createMarkerHTML } from '../utils/mapUtils';
 import '../styles/global.css';
+import { useMapAnimation } from '../hooks/useMapAnimation';
 
 const VehicleTrackingMap = () => {
   const mapRef = useRef(null);
@@ -22,9 +23,13 @@ const VehicleTrackingMap = () => {
     createPolyline,
   } = useVehicleMarkers(leafletRef);
   
+  // Track the points that make up the path history for each vehicle
+  const vehiclePathHistory = useRef({});
+  
   const { animateVehicle, animatingVehicles } = useMapAnimation(
     leafletRef,
-    selectedVehicle
+    selectedVehicle,
+    vehiclePathHistory
   );
 
   const handleSelectVehicle = (imei) => {
@@ -59,6 +64,7 @@ const VehicleTrackingMap = () => {
           L,
           COLORS.primaryDark
         ).addTo(mapRef.current);
+        vehiclePathHistory.current[imei] = [];
       }
 
       // Initialize vehicle position tracking
@@ -85,14 +91,15 @@ const VehicleTrackingMap = () => {
       // Show polyline for selected vehicle
       if (isSelected) {
         vehicleLines.current[imei].setStyle({ opacity: 0.6 });
-        //vehicleLines.current[imei].addLatLng([vehicle.lat, ]);
       } else {
         vehicleLines.current[imei].setStyle({ opacity: 0 });
       }
 
       // Animate marker smoothly if moving
       const posData = vehiclePositions.current[imei];
-      if (posData?.previous && !animatingVehicles.has(imei)) {
+      const isAnimating = animatingVehicles instanceof Set ? animatingVehicles.has(imei) : false;
+      
+      if (posData?.previous && !isAnimating) {
         animateVehicle(imei, vehicleMarkers, vehiclePositions, vehicleLines);
       } else if (!posData?.previous) {
         vehicleMarkers.current[imei].setLatLng([vehicle.lat, vehicle.lng]);
@@ -120,6 +127,11 @@ const VehicleTrackingMap = () => {
         leafletLoaded={leafletLoaded}
         mapRef={mapRef}
       />
+      <SpeedLegend 
+          vehicles={vehicles} 
+          selectedVehicle={selectedVehicle} 
+          maxSpeed={120} 
+        />
     </div>
   );
 };
